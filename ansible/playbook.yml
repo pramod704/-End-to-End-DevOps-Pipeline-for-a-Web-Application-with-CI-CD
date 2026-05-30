@@ -1,0 +1,35 @@
+---
+- hosts: all
+  become: true
+  tasks:
+    - name: Install apt dependencies (Debian/Ubuntu)
+      apt:
+        name: ["apt-transport-https","ca-certificates","curl","gnupg","lsb-release","unzip","python3"]
+        state: present
+      when: ansible_os_family == 'Debian'
+
+    - name: Install Docker (Debian)
+      apt:
+        name: ["docker.io"]
+        state: present
+      when: ansible_os_family == 'Debian'
+
+    - name: Ensure docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Install kubectl
+      get_url:
+        url: https://storage.googleapis.com/kubernetes-release/release/v1.26.0/bin/linux/amd64/kubectl
+        dest: /usr/local/bin/kubectl
+        mode: '0755'
+
+    - name: Install AWS CLI v2
+      shell: |
+        curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+        unzip -q /tmp/awscliv2.zip -d /tmp
+        /tmp/aws/install -i /usr/local/aws-cli -b /usr/local/bin
+      args:
+        creates: /usr/local/bin/aws
